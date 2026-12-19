@@ -85,6 +85,7 @@ _CONNECTION_FAILURE_ERRORS = {
 
 # The controller uses mqtt_timeout as the MQTT keepalive, a 16-bit protocol field.
 _MQTT_TIMEOUT_VALIDATOR = vol.All(vol.Coerce(int), vol.Range(min=1, max=65535))
+_MOTION_DELAY_VALIDATOR = vol.All(vol.Coerce(int), vol.Range(min=0, max=86400))
 
 
 class QolsysPanelConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -531,7 +532,9 @@ class QolsysPanelConfigFlow(ConfigFlow, domain=DOMAIN):
             self._config_directory.resolve()
         )
         self._QolsysPanel.settings.panel_ip = host
-        self._QolsysPanel.settings.plugin_ip = await get_local_ip(hass=self.hass)
+        self._QolsysPanel.settings.plugin_ip = await get_local_ip(
+            hass=self.hass, target_ip=host or None
+        )
         self._QolsysPanel.settings.random_mac = random_mac
         self._QolsysPanel.settings.auto_discover_pki = False
         self._QolsysPanel.settings.pairing_resume = resume_pairing
@@ -685,7 +688,7 @@ class QolsysPanelOptionsFlowHandler(OptionsFlowWithReload):
                         OPTION_MOTION_SENSOR_DELAY,
                         DEFAULT_MOTION_SENSOR_DELAY,
                     ),
-                ): int,
+                ): _MOTION_DELAY_VALIDATOR,
                 vol.Required(SECTION_ADVANCED): section(
                     vol.Schema(
                         {

@@ -109,7 +109,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: QolsysPanelConfigEntry) 
     """Set up Qolsys Panel from a config entry."""
     QolsysPanel = qolsys_controller()
     QolsysPanel.settings.config_directory = hass.config.config_dir + "/qolsys_panel/"
-    QolsysPanel.settings.plugin_ip = await get_local_ip(hass=hass)
+    QolsysPanel.settings.plugin_ip = await get_local_ip(
+        hass=hass, target_ip=entry.data[CONF_HOST]
+    )
     QolsysPanel.settings.panel_ip = entry.data[CONF_HOST]
     QolsysPanel.settings.panel_mac = entry.data[CONF_MAC]
     QolsysPanel.settings.random_mac = entry.data[CONF_RANDOM_MAC]
