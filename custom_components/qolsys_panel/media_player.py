@@ -40,7 +40,7 @@ async def async_setup_entry(
 class Qolsys_MediaPlayer(QolsysPanelEntity, MediaPlayerEntity):
     """Qolsys TTS-only media player."""
 
-    _attr_name = "Qolsys TTS Player"
+    _attr_translation_key = "tts_player"
     _attr_supported_features = MediaPlayerEntityFeature.PLAY_MEDIA
     _attr_state = MediaPlayerState.IDLE
 

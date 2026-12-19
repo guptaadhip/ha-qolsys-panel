@@ -69,7 +69,11 @@ class AutomationDevice_Valve(QolsysAutomationDeviceEntity, ValveEntity):
         service = self._autdev.service_get(ValveService, endpoint)  # type: ignore[type-abstract]
         assert service is not None
         self._service: ValveService = service
-        self._attr_name = f"Valve{'' if endpoint == 0 else endpoint} - {self._service.automation_device.device_name}"
+        if endpoint == 0:
+            self._attr_name = None
+        else:
+            self._attr_translation_key = "valve_endpoint"
+            self._attr_translation_placeholders = {"endpoint": str(endpoint)}
         self._attr_device_class = ValveDeviceClass.WATER
 
         if isinstance(self._service, ValveService):

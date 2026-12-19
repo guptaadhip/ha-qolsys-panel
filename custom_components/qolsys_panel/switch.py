@@ -8,6 +8,7 @@ from qolsys_controller import qolsys_controller
 from qolsys_controller.automation.service_outlet import OutletService
 
 from homeassistant.components.switch import SwitchDeviceClass, SwitchEntity
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -86,7 +87,11 @@ class AutomationDevice_Outlet(QolsysAutomationDeviceEntity, SwitchEntity):
         service = self._autdev.service_get(OutletService, endpoint)  # type: ignore[type-abstract]
         assert service is not None
         self._service: OutletService = service
-        self._attr_name = f"Outlet{'' if endpoint == 0 else endpoint} - {self._service.automation_device.device_name}"
+        if endpoint == 0:
+            self._attr_name = None
+        else:
+            self._attr_translation_key = "outlet_endpoint"
+            self._attr_translation_placeholders = {"endpoint": str(endpoint)}
         self._attr_device_class = SwitchDeviceClass.OUTLET
 
     @property
@@ -103,13 +108,15 @@ class AutomationDevice_Outlet(QolsysAutomationDeviceEntity, SwitchEntity):
 class PartitionSwitch_ExitSounds(QolsysPartitionEntity, SwitchEntity, RestoreEntity):
     """A switch entity for partition exit sounds."""
 
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_translation_key = "exit_sounds"
+
     def __init__(
         self, QolsysPanel: qolsys_controller, partition_id: str, unique_id: str
     ) -> None:
         """Set up a switch entity for a partition exit sounds."""
         super().__init__(QolsysPanel, partition_id, unique_id)
         self._attr_unique_id = f"{self._partition_unique_id}_arming_exit_sounds"
-        self._attr_name = "Exit Sounds"
         self._attr_device_class = SwitchDeviceClass.SWITCH
 
     async def async_added_to_hass(self) -> None:
@@ -139,13 +146,15 @@ class PartitionSwitch_ExitSounds(QolsysPartitionEntity, SwitchEntity, RestoreEnt
 class PartitionSwitch_EntryDelay(QolsysPartitionEntity, SwitchEntity, RestoreEntity):
     """A switch entity for partition entry_delay."""
 
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_translation_key = "entry_delay"
+
     def __init__(
         self, QolsysPanel: qolsys_controller, partition_id: str, unique_id: str
     ) -> None:
         """Set up a switch entity for a partition entry_delay."""
         super().__init__(QolsysPanel, partition_id, unique_id)
         self._attr_unique_id = f"{self._partition_unique_id}_command_arm_entry_delay"
-        self._attr_name = "Entry Delay"
         self._attr_device_class = SwitchDeviceClass.SWITCH
 
     async def async_added_to_hass(self) -> None:
@@ -182,13 +191,15 @@ class PartitionSwitch_ForceArm(QolsysPartitionEntity, SwitchEntity):
     restore its state across restarts.
     """
 
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_translation_key = "force_arm"
+
     def __init__(
         self, QolsysPanel: qolsys_controller, partition_id: str, unique_id: str
     ) -> None:
         """Set up a switch entity for a partition force arm."""
         super().__init__(QolsysPanel, partition_id, unique_id)
         self._attr_unique_id = f"{self._partition_unique_id}_command_force_arm"
-        self._attr_name = "Force Arm"
         self._attr_device_class = SwitchDeviceClass.SWITCH
 
     @property
@@ -210,13 +221,15 @@ class PartitionSwitch_ArmStayInstant(
 ):
     """A switch entity for partition exit sounds."""
 
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_translation_key = "arm_stay_instant"
+
     def __init__(
         self, QolsysPanel: qolsys_controller, partition_id: str, unique_id: str
     ) -> None:
-        """Set up a switch entity for a partition exit sounds."""
+        """Set up a switch entity for a partition arm stay instant."""
         super().__init__(QolsysPanel, partition_id, unique_id)
         self._attr_unique_id = f"{self._partition_unique_id}_arm_stay_instant"
-        self._attr_name = "Arm Stay Instant"
         self._attr_device_class = SwitchDeviceClass.SWITCH
 
     async def async_added_to_hass(self) -> None:
@@ -248,13 +261,15 @@ class PartitionSwitch_SilentDisarming(
 ):
     """A switch entity for partition silent disarming."""
 
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_translation_key = "arm_stay_silent_disarming"
+
     def __init__(
         self, QolsysPanel: qolsys_controller, partition_id: str, unique_id: str
     ) -> None:
         """Set up a switch entity for a partition silent disarming."""
         super().__init__(QolsysPanel, partition_id, unique_id)
         self._attr_unique_id = f"{self._partition_unique_id}_arm_stay_silent_disarming"
-        self._attr_name = "Arm Stay Silent Disarming"
         self._attr_device_class = SwitchDeviceClass.SWITCH
 
     async def async_added_to_hass(self) -> None:

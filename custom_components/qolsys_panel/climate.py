@@ -77,7 +77,11 @@ class AutomationDevice_Climate(QolsysAutomationDeviceEntity, ClimateEntity):
         service = self._autdev.service_get(ThermostatService, endpoint)  # type: ignore[type-abstract]
         assert service is not None
         self._service: ThermostatService = service
-        self._attr_name = f"Thermostat{'' if endpoint == 0 else endpoint} - {self._service.automation_device.device_name}"
+        if endpoint == 0:
+            self._attr_name = None
+        else:
+            self._attr_translation_key = "thermostat_endpoint"
+            self._attr_translation_placeholders = {"endpoint": str(endpoint)}
         self._attr_target_temperature_step = self._service.target_temperature_step
 
         self._attr_supported_features = ClimateEntityFeature(0)

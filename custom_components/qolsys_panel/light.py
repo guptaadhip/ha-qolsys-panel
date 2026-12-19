@@ -72,7 +72,11 @@ class AutomationDevice_Light(QolsysAutomationDeviceEntity, LightEntity):
         service = self._autdev.service_get(LightService, endpoint)  # type: ignore[type-abstract]
         assert service is not None
         self._service: LightService = service
-        self._attr_name = f"Light{'' if endpoint == 0 else endpoint} - {self._service.automation_device.device_name}"
+        if endpoint == 0:
+            self._attr_name = None
+        else:
+            self._attr_translation_key = "light_endpoint"
+            self._attr_translation_placeholders = {"endpoint": str(endpoint)}
 
         if self._service.supports_level():
             self._attr_color_mode = ColorMode.BRIGHTNESS

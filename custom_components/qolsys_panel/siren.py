@@ -66,7 +66,11 @@ class AutomationDevice_Siren(QolsysAutomationDeviceEntity, SirenEntity):
         service = self._autdev.service_get(SirenService, endpoint)  # type: ignore[type-abstract]
         assert service is not None
         self._service: SirenService = service
-        self._attr_name = f"Siren{'' if endpoint == 0 else endpoint} - {self._service.automation_device.device_name}"
+        if endpoint == 0:
+            self._attr_name = None
+        else:
+            self._attr_translation_key = "siren_endpoint"
+            self._attr_translation_placeholders = {"endpoint": str(endpoint)}
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         await self._service.turn_on()

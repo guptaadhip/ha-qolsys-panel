@@ -72,7 +72,11 @@ class AutomationDevice_Cover(QolsysAutomationDeviceEntity, CoverEntity):
         cover = self._autdev.service_get(CoverService, endpoint)  # type: ignore[type-abstract]
         assert cover is not None
         self._cover: CoverService = cover
-        self._attr_name = f"GarageDoor{'' if endpoint == 0 else endpoint} - {self._cover.automation_device.device_name}"
+        if endpoint == 0:
+            self._attr_name = None
+        else:
+            self._attr_translation_key = "garage_door_endpoint"
+            self._attr_translation_placeholders = {"endpoint": str(endpoint)}
 
         self._attr_supported_features = CoverEntityFeature(0)
         if self._cover.supports_open():

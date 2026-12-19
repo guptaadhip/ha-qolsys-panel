@@ -49,7 +49,7 @@ class WeatherSensor(QolsysWeatherEntity, WeatherEntity):
         """Initialise a Qolsys Weather entity."""
         super().__init__(QolsysPanel, unique_id)
         self._attr_unique_id = self._weather_unique_id
-        self._attr_name = "Weather"
+        self._attr_translation_key = "weather"
         self._attr_native_temperature_unit = "°F"
         self._attr_supported_features = WeatherEntityFeature.FORECAST_DAILY
 
