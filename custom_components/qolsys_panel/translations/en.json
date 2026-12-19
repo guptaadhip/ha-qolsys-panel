@@ -11,7 +11,7 @@
       "no_pki_found": "No existing PKI found. Pair with the panel first to create one."
     },
     "progress": {
-      "pairing": "Press the **Pair** button on the panel's IQ Remote config page.\n\nWaiting for the panel to connect {plugin_ip}:{port}"
+      "pairing": "Press the **Pair** button on the panel's IQ Remote config page.\n\nWaiting for the panel to connect to {plugin_ip}:{port}"
     },
     "step": {
       "user": {
@@ -52,7 +52,7 @@
     },
     "error": {
       "mqtt_error": "Qolsys Panel MQTT communication error.",
-      "configuration_error": "Could not Configure Qolsys Panel.",
+      "configuration_error": "Could not configure Qolsys Panel.",
       "cannot_connect": "Qolsys Panel Connection Error.",
       "authentication_failed": "Credentials rejected by panel - Signed Certificate Error",
       "private_key_not_found": "Private key file not found for PKI: {random_mac}",
@@ -74,8 +74,16 @@
             "option_trigger_auxilliary": "Enable Trigger Auxiliary Alarm",
             "option_trigger_fire": "Enable Trigger Fire Alarm",
             "option_peek_in_picture": "Enable Peek In Picture",
-            "option_motion_sensor_delay_enabled": "Enable Motions Sensor Delay",
-            "option_motion_sensor_delay": "Motion Sensors Delay (seconds)"
+            "option_motion_sensor_delay_enabled": "Enable Motion Sensor Delay",
+            "option_motion_sensor_delay": "Motion Sensor Delay (seconds)"
+          },
+          "data_description": {
+            "option_arm_code": "Prompt for a panel user code before arming a partition.",
+            "option_disarm_code": "Prompt for a panel user code before disarming. Keep enabled for security.",
+            "option_trigger_police": "Allow Home Assistant actions to trigger a police panic alarm.",
+            "option_trigger_auxilliary": "Allow Home Assistant actions to trigger an auxiliary panic alarm.",
+            "option_trigger_fire": "Allow Home Assistant actions to trigger a fire panic alarm.",
+            "option_peek_in_picture": "Allow Home Assistant actions to capture a snapshot from the panel camera."
           },
           "sections": {
             "advanced": {
@@ -273,74 +281,131 @@
       "camera_doorbell": {
         "name": "Doorbell"
       }
+    },
+    "switch": {
+      "exit_sounds": {
+        "name": "Exit Sounds"
+      },
+      "entry_delay": {
+        "name": "Entry Delay"
+      },
+      "force_arm": {
+        "name": "Force Arm"
+      },
+      "arm_stay_instant": {
+        "name": "Arm Stay Instant"
+      },
+      "arm_stay_silent_disarming": {
+        "name": "Arm Stay Silent Disarming"
+      },
+      "outlet_endpoint": {
+        "name": "Outlet {endpoint}"
+      }
+    },
+    "image": {
+      "peek_in_picture": {
+        "name": "Peek In Picture"
+      }
+    },
+    "weather": {
+      "weather": {
+        "name": "Weather"
+      }
+    },
+    "media_player": {
+      "tts_player": {
+        "name": "TTS Player"
+      }
+    },
+    "lock": {
+      "lock_endpoint": {
+        "name": "Lock {endpoint}"
+      }
+    },
+    "light": {
+      "light_endpoint": {
+        "name": "Light {endpoint}"
+      }
+    },
+    "climate": {
+      "thermostat_endpoint": {
+        "name": "Thermostat {endpoint}"
+      }
+    },
+    "cover": {
+      "garage_door_endpoint": {
+        "name": "Garage Door {endpoint}"
+      }
+    },
+    "siren": {
+      "siren_endpoint": {
+        "name": "Siren {endpoint}"
+      }
+    },
+    "valve": {
+      "valve_endpoint": {
+        "name": "Valve {endpoint}"
+      }
     }
   },
   "services": {
     "update_picture_peek_in": {
-      "description": "Update Qolsys Panel Peek In Picture.",
-      "name": "Qolsys Panel - Update Peek In Picture"
+      "description": "Capture a new Peek In Picture from the Qolsys Panel camera.",
+      "fields": {
+        "config_entry_id": {
+          "description": "The Qolsys Panel integration instance.",
+          "name": "Qolsys Panel"
+        }
+      },
+      "name": "Update Peek In Picture"
     },
     "change_master_volume": {
       "description": "Change the master volume on the panel.",
       "fields": {
+        "config_entry_id": {
+          "description": "The Qolsys Panel integration instance.",
+          "name": "Qolsys Panel"
+        },
         "volume": {
           "description": "The new master volume level (0-15).",
           "name": "Volume"
         }
       },
-      "name": "Qolsys Panel - Change Master Volume"
+      "name": "Change Master Volume"
     },
     "trigger_police": {
       "description": "Trigger Police Alarm on the panel.",
       "fields": {
-        "entity_id": {
-          "description": "The Qolsys Panel Partition.",
-          "name": "Partition"
-        },
         "silent": {
           "description": "Trigger a silent alarm.",
           "name": "Silent"
         }
       },
-      "name": "Qolsys Panel - Trigger Police Alarm"
+      "name": "Trigger Police Alarm"
     },
     "trigger_auxilliary": {
-      "description": "Trigger Auxilliary Alarm on the panel.",
+      "description": "Trigger Auxiliary Alarm on the panel.",
       "fields": {
-        "entity_id": {
-          "description": "The Qolsys Panel Partition.",
-          "name": "Partition"
-        },
         "silent": {
           "description": "Trigger a silent alarm.",
           "name": "Silent"
         }
       },
-      "name": "Qolsys Panel - Trigger Auxillary Alarm"
+      "name": "Trigger Auxiliary Alarm"
     },
     "trigger_fire": {
       "description": "Trigger Fire Alarm on the panel.",
-      "fields": {
-        "entity_id": {
-          "description": "The Qolsys Panel Partition.",
-          "name": "Partition"
-        }
-      },
-      "name": "Qolsys Panel - Trigger Fire Alarm"
+      "name": "Trigger Fire Alarm"
     },
     "quick_exit": {
       "description": "Start Quick Exit on the panel partition, allowing a door to be opened while Armed-Stay without triggering an alarm.",
       "fields": {
-        "entity_id": {
-          "description": "The Qolsys Panel Partition.",
-          "name": "Partition"
-        },
         "duration": {
           "description": "Length of the Quick Exit window in seconds.",
           "name": "Duration"
         }
       },
-      "name": "Qolsys Panel - Quick Exit"
+      "name": "Quick Exit"
     }
   }
 }

@@ -21,53 +21,36 @@ change_master_volume:
           step: 1
           mode: slider
 trigger_police:
+  target:
+    entity:
+      integration: qolsys_panel
+      domain: alarm_control_panel
   fields:
-    entity_id:
-      required: true
-      selector:
-        entity:
-          multiple: false
-          filter:
-            - integration: qolsys_panel
-              domain: alarm_control_panel
     silent:
       required: true
       selector:
         boolean:
 trigger_auxilliary:
+  target:
+    entity:
+      integration: qolsys_panel
+      domain: alarm_control_panel
   fields:
-    entity_id:
-      required: true
-      selector:
-        entity:
-          multiple: false
-          filter:
-            - integration: qolsys_panel
-              domain: alarm_control_panel
     silent:
       required: true
       selector:
         boolean:
 trigger_fire:
-  fields:
-    entity_id:
-      required: true
-      selector:
-        entity:
-          multiple: false
-          filter:
-            - integration: qolsys_panel
-              domain: alarm_control_panel
+  target:
+    entity:
+      integration: qolsys_panel
+      domain: alarm_control_panel
 quick_exit:
+  target:
+    entity:
+      integration: qolsys_panel
+      domain: alarm_control_panel
   fields:
-    entity_id:
-      required: true
-      selector:
-        entity:
-          multiple: false
-          filter:
-            - integration: qolsys_panel
-              domain: alarm_control_panel
     duration:
       required: false
       default: 120
