@@ -16,6 +16,15 @@ TO_REDACT = [
     CONF_MAC,
     "name",
     "sensorname",
+    "device_name",
+    "camera_name",
+    "sensorid",
+    "serial_number",
+    "mac_address",
+    "ip_address",
+    "home_id",
+    "user_code",
+    "token",
 ]
 
 

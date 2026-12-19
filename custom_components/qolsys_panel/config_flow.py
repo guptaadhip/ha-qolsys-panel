@@ -69,6 +69,8 @@ _LOGGER = logging.getLogger(__name__)
 # those steps, so it never raises the level; and even a real pairing flow
 # returns logging to the configured level once it finishes.
 _CONFIG_FLOW_DEBUG_LOGGERS = ("qolsys_controller", __name__)
+_debug_log_refcount = 0
+_saved_debug_log_levels: dict[str, int] = {}
 
 
 # Format of PKI directories is a 12-character hex string (MAC address without colons).
@@ -96,13 +98,7 @@ class QolsysPanelConfigFlow(ConfigFlow, domain=DOMAIN):
 
     def __init__(self) -> None:
         """Init config flow."""
-        # Record the loggers' current levels so async_remove can restore them
-        # after a user-initiated step has raised them to DEBUG. Captured here (not
-        # in those steps) so the baseline is read before any step can change it.
-        self._saved_log_levels: dict[str, int] = {
-            name: logging.getLogger(name).level for name in _CONFIG_FLOW_DEBUG_LOGGERS
-        }
-
+        self._debug_logging_enabled = False
         self._data: dict[str, Any] = {}
         self._pki_list: list[str] = []
         self._QolsysPanel = qolsys_controller()
@@ -122,28 +118,34 @@ class QolsysPanelConfigFlow(ConfigFlow, domain=DOMAIN):
     def _enable_debug_logging(self) -> None:
         """Raise the integration loggers to DEBUG for a user-initiated flow.
 
-        Called from the user-initiated entry steps (user / reconfigure / reauth),
-        not __init__, so that a DHCP discovery flow which aborts because the panel
-        is already configured never changes log levels. async_remove restores the
-        levels recorded in __init__ when the flow ends. Uses orig_setLevel when
-        present to bypass HA's logger-override guard.
+        Reference-counted across concurrent flows so overlapping flows do not
+        snapshot DEBUG as the baseline and leave debug logging stuck on.
         """
-        for name in _CONFIG_FLOW_DEBUG_LOGGERS:
-            logger = logging.getLogger(name)
-            getattr(logger, "orig_setLevel", logger.setLevel)(logging.DEBUG)
+        global _debug_log_refcount
+        if self._debug_logging_enabled:
+            return
+        self._debug_logging_enabled = True
+        if _debug_log_refcount == 0:
+            _saved_debug_log_levels.clear()
+            for name in _CONFIG_FLOW_DEBUG_LOGGERS:
+                logger = logging.getLogger(name)
+                _saved_debug_log_levels[name] = logger.level
+                getattr(logger, "orig_setLevel", logger.setLevel)(logging.DEBUG)
+        _debug_log_refcount += 1
 
     @callback
     def async_remove(self) -> None:
-        """Restore the log levels recorded in __init__ when the flow is removed.
-
-        HA calls this when the flow completes, aborts, or is otherwise removed,
-        so the DEBUG bump applied by the user-initiated steps lasts only for the
-        flow's lifetime. For a flow that never raised the level (e.g. a discovery
-        flow that aborted), restoring to the recorded value is a harmless no-op.
-        """
-        for name, level in self._saved_log_levels.items():
-            logger = logging.getLogger(name)
-            getattr(logger, "orig_setLevel", logger.setLevel)(level)
+        """Restore the original log levels when the last active flow ends."""
+        global _debug_log_refcount
+        if not self._debug_logging_enabled:
+            return
+        self._debug_logging_enabled = False
+        _debug_log_refcount = max(0, _debug_log_refcount - 1)
+        if _debug_log_refcount == 0:
+            for name, level in _saved_debug_log_levels.items():
+                logger = logging.getLogger(name)
+                getattr(logger, "orig_setLevel", logger.setLevel)(level)
+            _saved_debug_log_levels.clear()
 
     async def _async_get_pki_dir(self) -> list[str]:
         """Return a list of PKI directories (MAC addresses) in the config/pki directory."""

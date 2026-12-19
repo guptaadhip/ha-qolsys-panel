@@ -46,22 +46,35 @@ async def test_diagnostics_with_runtime_data(hass: HomeAssistant) -> None:
     panel.state.partitions = [partition]
 
     zone = MagicMock()
-    zone.to_dict.return_value = {"id": 1, "sensorname": "Front Door"}
+    zone.to_dict.return_value = {
+        "id": 1,
+        "sensorname": "Front Door",
+        "sensorid": "123-4567",
+    }
     panel.state.zones = [zone]
 
     device = MagicMock()
-    device.to_dict.return_value = {"name": "Lock"}
+    device.to_dict.return_value = {
+        "name": "Lock",
+        "device_name": "Front Door Lock",
+        "ip_address": "192.168.1.80",
+        "mac_address": "11:22:33:44:55:66",
+    }
     panel.state.automation_devices = [device]
 
     adc = MagicMock()
-    adc.to_dict.return_value = {"id": "adc1"}
+    adc.to_dict.return_value = {"id": "adc1", "token": "secret-token"}
     panel.panel.db.get_adc_devices.return_value = [adc]
 
     result = await async_get_config_entry_diagnostics(hass, _entry(panel))
 
     assert set(result) == {"entry_data", "data"}
     assert result["entry_data"][CONF_IMEI] == REDACTED
-    # Partition name and zone sensorname are redacted in the payload.
+    # Partition name, zone metadata, and automation device identifiers are redacted.
     assert result["data"]["partitions"][0]["name"] == REDACTED
     assert result["data"]["zones"][0]["sensorname"] == REDACTED
+    assert result["data"]["zones"][0]["sensorid"] == REDACTED
     assert result["data"]["zones"][0]["id"] == 1
+    assert result["data"]["automation_devices"][0]["device_name"] == REDACTED
+    assert result["data"]["automation_devices"][0]["ip_address"] == REDACTED
+    assert result["data"]["automation_devices"][0]["mac_address"] == REDACTED

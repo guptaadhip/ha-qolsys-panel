@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from pathlib import Path
 import ssl
 
 from qolsys_controller import qolsys_controller
@@ -20,6 +21,7 @@ from homeassistant.helpers.typing import ConfigType
 
 from .const import (
     CONF_RANDOM_MAC,
+    CONFIG_DIR,
     DEFAULT_ARM_CODE_REQUIRED,
     DEFAULT_DISARM_CODE_REQUIRED,
     DEFAULT_MOTION_SENSOR_DELAY,
@@ -105,10 +107,28 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     return True
 
 
+def _harden_pki_permissions(config_dir: Path) -> None:
+    """Restrict permissions on PKI directories and private key material."""
+    pki_dir = config_dir / "pki"
+    if not pki_dir.is_dir():
+        return
+    try:
+        pki_dir.chmod(0o700)
+        for item in pki_dir.rglob("*"):
+            if item.is_dir():
+                item.chmod(0o700)
+            elif item.is_file() and item.suffix in (".key", ".pem", ".secure"):
+                item.chmod(0o600)
+    except OSError:
+        _LOGGER.debug("Skipping PKI permission hardening on unsupported filesystem")
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: QolsysPanelConfigEntry) -> bool:
     """Set up Qolsys Panel from a config entry."""
     QolsysPanel = qolsys_controller()
-    QolsysPanel.settings.config_directory = hass.config.config_dir + "/qolsys_panel/"
+    config_dir = Path(hass.config.config_dir) / CONFIG_DIR
+    await hass.async_add_executor_job(_harden_pki_permissions, config_dir)
+    QolsysPanel.settings.config_directory = str(config_dir)
     QolsysPanel.settings.plugin_ip = await get_local_ip(
         hass=hass, target_ip=entry.data[CONF_HOST]
     )
