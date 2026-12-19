@@ -4,11 +4,12 @@ from unittest.mock import AsyncMock, MagicMock
 
 from conftest import PANEL_MAC
 import pytest
+from qolsys_controller.errors import CommandExecutionError
 
 from custom_components.qolsys_panel.lock import AutomationDeviceLock, async_setup_entry
 from homeassistant.components.lock import LockEntityFeature
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryError
+from homeassistant.exceptions import ConfigEntryError, HomeAssistantError
 
 UID = PANEL_MAC
 
@@ -103,3 +104,28 @@ async def test_lock_commands(
     await getattr(lock, method)()
 
     getattr(lock._service, service_call).assert_awaited_once()
+
+
+@pytest.mark.parametrize(
+    ("method", "service_call"),
+    [
+        ("async_lock", "lock"),
+        ("async_unlock", "unlock"),
+        ("async_open", "open"),
+    ],
+)
+async def test_lock_command_error_raises_ha_error(
+    controller: MagicMock, method: str, service_call: str
+) -> None:
+    """Controller failures during lock commands surface as HomeAssistantError."""
+    lock = AutomationDeviceLock(controller, "5", 0, UID)
+    setattr(
+        lock._service,
+        service_call,
+        AsyncMock(side_effect=CommandExecutionError("timeout")),
+    )
+
+    with pytest.raises(HomeAssistantError) as exc_info:
+        await getattr(lock, method)()
+
+    assert exc_info.value.translation_key == "command_failed"

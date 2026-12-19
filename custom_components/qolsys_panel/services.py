@@ -82,16 +82,12 @@ async def async_change_master_volume(call: ServiceCall) -> None:
         ) from e
 
 
-async def async_trigger_police(
-    ent: entity.QolsysPartitionEntity, call: ServiceCall
-) -> None:
-    """Trigger Police Alarm on Qolsys Panel."""
-    entity_id: str = ent.entity_id
-
-    # Get the entity registry entry
-    er = entity_registry.async_get(call.hass)
+def _resolve_loaded_entry(
+    hass: HomeAssistant, entity_id: str
+) -> QolsysPanelConfigEntry:
+    """Resolve and validate the loaded config entry for a targeted entity."""
+    er = entity_registry.async_get(hass)
     entry = er.async_get(entity_id)
-
     if entry is None:
         raise HomeAssistantError(
             translation_domain=DOMAIN,
@@ -99,10 +95,9 @@ async def async_trigger_police(
             translation_placeholders={"entity_id": entity_id},
         )
 
-    # Get the config entry associated with the entity
     config_entry: QolsysPanelConfigEntry | None = None
     if entry.config_entry_id is not None:
-        config_entry = call.hass.config_entries.async_get_entry(entry.config_entry_id)
+        config_entry = hass.config_entries.async_get_entry(entry.config_entry_id)
     if config_entry is None:
         raise ServiceValidationError(
             translation_domain=DOMAIN,
@@ -117,7 +112,16 @@ async def async_trigger_police(
             translation_placeholders={"target": config_entry.title},
         )
 
-    # Prevent service from running if option is disabled in inegratin options
+    return config_entry
+
+
+async def async_trigger_police(
+    ent: entity.QolsysPartitionEntity, call: ServiceCall
+) -> None:
+    """Trigger Police Alarm on Qolsys Panel."""
+    config_entry = _resolve_loaded_entry(call.hass, ent.entity_id)
+
+    # Prevent service from running if option is disabled in integration options
     if not config_entry.options.get(OPTION_TRIGGER_POLICE, DEFAULT_TRIGGER_POLICE):
         raise HomeAssistantError(
             translation_domain=DOMAIN,
@@ -141,37 +145,9 @@ async def async_trigger_auxilliary(
     ent: entity.QolsysPartitionEntity, call: ServiceCall
 ) -> None:
     """Trigger Auxilliary Alarm on Qolsys Panel."""
-    entity_id: str = ent.entity_id
+    config_entry = _resolve_loaded_entry(call.hass, ent.entity_id)
 
-    # Get the entity registry entry
-    er = entity_registry.async_get(call.hass)
-    entry = er.async_get(entity_id)
-    if entry is None:
-        raise HomeAssistantError(
-            translation_domain=DOMAIN,
-            translation_key="entity_not_found",
-            translation_placeholders={"entity_id": entity_id},
-        )
-
-    # Get the config entry associated with the entity
-    config_entry: QolsysPanelConfigEntry | None = None
-    if entry.config_entry_id is not None:
-        config_entry = call.hass.config_entries.async_get_entry(entry.config_entry_id)
-    if config_entry is None:
-        raise ServiceValidationError(
-            translation_domain=DOMAIN,
-            translation_key="integration_not_found",
-            translation_placeholders={"target": entity_id},
-        )
-
-    if config_entry.state is not ConfigEntryState.LOADED:
-        raise HomeAssistantError(
-            translation_domain=DOMAIN,
-            translation_key="not_loaded",
-            translation_placeholders={"target": config_entry.title},
-        )
-
-    # Prevent service from running if option is disabled in inegratin options
+    # Prevent service from running if option is disabled in integration options
     if not config_entry.options.get(
         OPTION_TRIGGER_AUXILLIARY, DEFAULT_TRIGGER_AUXILLIARY
     ):
@@ -197,38 +173,9 @@ async def async_trigger_fire(
     ent: entity.QolsysPartitionEntity, call: ServiceCall
 ) -> None:
     """Trigger Fire Alarm on Qolsys Panel."""
-    entity_id: str = ent.entity_id
+    config_entry = _resolve_loaded_entry(call.hass, ent.entity_id)
 
-    # Get the entity registry entry
-    er = entity_registry.async_get(call.hass)
-    entry = er.async_get(entity_id)
-
-    if entry is None:
-        raise HomeAssistantError(
-            translation_domain=DOMAIN,
-            translation_key="entity_not_found",
-            translation_placeholders={"entity_id": entity_id},
-        )
-
-    # Get the config entry associated with the entity
-    config_entry: QolsysPanelConfigEntry | None = None
-    if entry.config_entry_id is not None:
-        config_entry = call.hass.config_entries.async_get_entry(entry.config_entry_id)
-    if config_entry is None:
-        raise ServiceValidationError(
-            translation_domain=DOMAIN,
-            translation_key="integration_not_found",
-            translation_placeholders={"target": entity_id},
-        )
-
-    if config_entry.state is not ConfigEntryState.LOADED:
-        raise HomeAssistantError(
-            translation_domain=DOMAIN,
-            translation_key="not_loaded",
-            translation_placeholders={"target": config_entry.title},
-        )
-
-    # Prevent service from running if option is disabled in inegratin options
+    # Prevent service from running if option is disabled in integration options
     if not config_entry.options.get(OPTION_TRIGGER_FIRE, DEFAULT_TRIGGER_FIRE):
         raise HomeAssistantError(
             translation_domain=DOMAIN,
@@ -251,36 +198,7 @@ async def async_quick_exit(
     ent: entity.QolsysPartitionEntity, call: ServiceCall
 ) -> None:
     """Start Quick Exit on a Qolsys Panel partition (open a door while Armed-Stay without alarming)."""
-    entity_id: str = ent.entity_id
-
-    # Get the entity registry entry
-    er = entity_registry.async_get(call.hass)
-    entry = er.async_get(entity_id)
-
-    if entry is None:
-        raise HomeAssistantError(
-            translation_domain=DOMAIN,
-            translation_key="entity_not_found",
-            translation_placeholders={"entity_id": entity_id},
-        )
-
-    # Get the config entry associated with the entity
-    config_entry: QolsysPanelConfigEntry | None = None
-    if entry.config_entry_id is not None:
-        config_entry = call.hass.config_entries.async_get_entry(entry.config_entry_id)
-    if config_entry is None:
-        raise ServiceValidationError(
-            translation_domain=DOMAIN,
-            translation_key="integration_not_found",
-            translation_placeholders={"target": entity_id},
-        )
-
-    if config_entry.state is not ConfigEntryState.LOADED:
-        raise HomeAssistantError(
-            translation_domain=DOMAIN,
-            translation_key="not_loaded",
-            translation_placeholders={"target": config_entry.title},
-        )
+    config_entry = _resolve_loaded_entry(call.hass, ent.entity_id)
 
     QolsysPanel = config_entry.runtime_data
     partition_id: str = ent._partition_id

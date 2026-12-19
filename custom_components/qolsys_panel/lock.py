@@ -6,10 +6,11 @@ from typing import Any
 
 from qolsys_controller import qolsys_controller
 from qolsys_controller.automation.service_lock import LockService
+from qolsys_controller.errors import CommandExecutionError, QolsysOperationError
 
 from homeassistant.components.lock import LockEntity, LockEntityFeature
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryError
+from homeassistant.exceptions import ConfigEntryError, HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import DOMAIN
@@ -93,10 +94,31 @@ class AutomationDeviceLock(QolsysAutomationDeviceEntity, LockEntity):
         return self._service.is_open
 
     async def async_lock(self, **kwargs: Any) -> None:
-        await self._service.lock()
+        try:
+            await self._service.lock()
+        except (CommandExecutionError, QolsysOperationError) as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="command_failed",
+                translation_placeholders={"error": str(err)},
+            ) from err
 
     async def async_unlock(self, **kwargs: Any) -> None:
-        await self._service.unlock()
+        try:
+            await self._service.unlock()
+        except (CommandExecutionError, QolsysOperationError) as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="command_failed",
+                translation_placeholders={"error": str(err)},
+            ) from err
 
     async def async_open(self, **kwargs: Any) -> None:
-        await self._service.open()
+        try:
+            await self._service.open()
+        except (CommandExecutionError, QolsysOperationError) as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="command_failed",
+                translation_placeholders={"error": str(err)},
+            ) from err
