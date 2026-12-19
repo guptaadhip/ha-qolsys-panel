@@ -375,12 +375,18 @@ class QolsysPanelConfigFlow(ConfigFlow, domain=DOMAIN):
         self._config_directory = Path(self.hass.config.config_dir) / CONFIG_DIR
         self._pki_list = await self._async_get_pki_dir()
 
+        current_random_mac = entry.data.get(CONF_RANDOM_MAC)
+        random_mac_key = (
+            vol.Required(CONF_RANDOM_MAC, default=current_random_mac)
+            if current_random_mac in self._pki_list
+            else vol.Required(CONF_RANDOM_MAC)
+        )
         data_schema = {
             vol.Required(
                 CONF_HOST,
                 default=entry.data.get(CONF_HOST),
             ): str,
-            vol.Required(CONF_RANDOM_MAC): selector(
+            random_mac_key: selector(
                 {
                     "select": {
                         "options": self._pki_list,
@@ -637,8 +643,15 @@ class QolsysPanelOptionsFlowHandler(OptionsFlowWithReload):
         if user_input is not None:
             # Options are stored flat; the section only groups fields in the form.
             advanced = user_input.pop(SECTION_ADVANCED)
-            # The select returns a string, but the controller only accepts an int.
+            # Select/Number selectors return str/float, but the controller expects int.
+            user_input[OPTION_MOTION_SENSOR_DELAY] = int(
+                user_input[OPTION_MOTION_SENSOR_DELAY]
+            )
             advanced[OPTION_MQTT_QOS] = int(advanced[OPTION_MQTT_QOS])
+            advanced[OPTION_MQTT_TIMEOUT] = int(advanced[OPTION_MQTT_TIMEOUT])
+            advanced[OPTION_MQTT_COMMAND_TIMEOUT] = int(
+                advanced[OPTION_MQTT_COMMAND_TIMEOUT]
+            )
             return self.async_create_entry(data={**user_input, **advanced})
 
         options = self.config_entry.options
@@ -690,7 +703,20 @@ class QolsysPanelOptionsFlowHandler(OptionsFlowWithReload):
                         OPTION_MOTION_SENSOR_DELAY,
                         DEFAULT_MOTION_SENSOR_DELAY,
                     ),
-                ): _MOTION_DELAY_VALIDATOR,
+                ): vol.All(
+                    selector(
+                        {
+                            "number": {
+                                "min": 0,
+                                "max": 86400,
+                                "step": 1,
+                                "mode": "box",
+                                "unit_of_measurement": "s",
+                            }
+                        }
+                    ),
+                    _MOTION_DELAY_VALIDATOR,
+                ),
                 vol.Required(SECTION_ADVANCED): section(
                     vol.Schema(
                         {
@@ -717,14 +743,40 @@ class QolsysPanelOptionsFlowHandler(OptionsFlowWithReload):
                                     OPTION_MQTT_TIMEOUT,
                                     controller_defaults.mqtt_timeout,
                                 ),
-                            ): _MQTT_TIMEOUT_VALIDATOR,
+                            ): vol.All(
+                                selector(
+                                    {
+                                        "number": {
+                                            "min": 1,
+                                            "max": 65535,
+                                            "step": 1,
+                                            "mode": "box",
+                                            "unit_of_measurement": "s",
+                                        }
+                                    }
+                                ),
+                                _MQTT_TIMEOUT_VALIDATOR,
+                            ),
                             vol.Required(
                                 OPTION_MQTT_COMMAND_TIMEOUT,
                                 default=options.get(
                                     OPTION_MQTT_COMMAND_TIMEOUT,
                                     controller_defaults.mqtt_command_timeout,
                                 ),
-                            ): _MQTT_TIMEOUT_VALIDATOR,
+                            ): vol.All(
+                                selector(
+                                    {
+                                        "number": {
+                                            "min": 1,
+                                            "max": 65535,
+                                            "step": 1,
+                                            "mode": "box",
+                                            "unit_of_measurement": "s",
+                                        }
+                                    }
+                                ),
+                                _MQTT_TIMEOUT_VALIDATOR,
+                            ),
                         }
                     ),
                     {"collapsed": True},
