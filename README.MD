@@ -1,7 +1,7 @@
 # HA Qolsys Panel
 
-[![Build](https://github.com/EHylands/ha-qolsys-panel/actions/workflows/publish.yml/badge.svg)](https://github.com/EHylands/ha-qolsys-panel/actions/workflows/publish.yml)
-[![latest release](https://img.shields.io/github/v/release/EHylands/ha-qolsys-panel?logo=github&sort=semver)](https://github.com/EHylands/ha-qolsys-panel/releases)
+[![Build](https://github.com/guptaadhip/ha-qolsys-panel/actions/workflows/publish.yml/badge.svg)](https://github.com/guptaadhip/ha-qolsys-panel/actions/workflows/publish.yml)
+[![latest release](https://img.shields.io/github/v/release/guptaadhip/ha-qolsys-panel?logo=github&sort=semver)](https://github.com/guptaadhip/ha-qolsys-panel/releases)
 
 This is a HACS custom integration for **Qolsys Panels** (such as IQ Panel 2+/4/5), allowing local pairing and control via Home Assistant.
 
@@ -11,7 +11,7 @@ This integration is now part of the official HACS store.
 
 Requires **Home Assistant 2026.5** or newer.
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=EHylands&repository=ha-qolsys-panel&category=Integration+)
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=guptaadhip&repository=ha-qolsys-panel&category=Integration+)
 
 ## ⚙️ Pairing Configuration
 
@@ -170,7 +170,7 @@ The integration emulates an IQ Remote and exposes the panel's capabilities to Ho
 
 - **Diagnostic binary sensors** (`binary_sensor`): AC status, tamper, battery status, communication failure, Z-Wave controller, secure arming, auto stay, auto arm stay, auto bypass and Control4.
 - **Doorbell** and **Chime** (`binary_sensor`): pulse when the panel reports a doorbell press or a chime.
-- **Media Player** (`media_player`): text-to-speech. Send plain text with `media_player.play_media` and `media_content_type: text`, and the panel speaks it (see [Make the panel speak](https://github.com/EHylands/ha-qolsys-panel/blob/main/docs/automation-examples.md#make-the-panel-speak)). `tts.speak` and the `tts.*_say` actions send audio, which the panel can't play, so it ignores them.
+- **Media Player** (`media_player`): text-to-speech. Send plain text with `media_player.play_media` and `media_content_type: text`, and the panel speaks it (see [Make the panel speak](https://github.com/guptaadhip/ha-qolsys-panel/blob/main/docs/automation-examples.md#make-the-panel-speak)). `tts.speak` and the `tts.*_say` actions send audio, which the panel can't play, so it ignores them.
 - **Scenes** (`scene`): activate scenes defined on the panel.
 - **Weather** (`weather`): the panel's weather forecast.
 - **Peek In Picture** (`image`): the most recent Peek In snapshot; refreshed by the `update_picture_peek_in` action.
@@ -208,12 +208,12 @@ Most actions target a partition's `alarm_control_panel` entity; `change_master_v
 
 ## 💡 Automation Examples
 
-Ready-to-paste automations are in [Automation Examples](https://github.com/EHylands/ha-qolsys-panel/blob/main/docs/automation-examples.md):
+Ready-to-paste automations are in [Automation Examples](https://github.com/guptaadhip/ha-qolsys-panel/blob/main/docs/automation-examples.md):
 
-- [Make the panel speak](https://github.com/EHylands/ha-qolsys-panel/blob/main/docs/automation-examples.md#make-the-panel-speak): announce on the panel when the garage door has been left open.
-- [Send a Peek In snapshot when the doorbell rings](https://github.com/EHylands/ha-qolsys-panel/blob/main/docs/automation-examples.md#send-a-peek-in-snapshot-when-the-doorbell-rings): capture a Peek In picture and send it to your phone.
-- [Arm away when everyone leaves](https://github.com/EHylands/ha-qolsys-panel/blob/main/docs/automation-examples.md#arm-away-when-everyone-leaves): force-arm the partition when nobody is home.
-- [Toggle lights from a scene controller button](https://github.com/EHylands/ha-qolsys-panel/blob/main/docs/automation-examples.md#toggle-lights-from-a-scene-controller-button): double-tap a Z-Wave Central Scene button to toggle a light.
+- [Make the panel speak](https://github.com/guptaadhip/ha-qolsys-panel/blob/main/docs/automation-examples.md#make-the-panel-speak): announce on the panel when the garage door has been left open.
+- [Send a Peek In snapshot when the doorbell rings](https://github.com/guptaadhip/ha-qolsys-panel/blob/main/docs/automation-examples.md#send-a-peek-in-snapshot-when-the-doorbell-rings): capture a Peek In picture and send it to your phone.
+- [Arm away when everyone leaves](https://github.com/guptaadhip/ha-qolsys-panel/blob/main/docs/automation-examples.md#arm-away-when-everyone-leaves): force-arm the partition when nobody is home.
+- [Toggle lights from a scene controller button](https://github.com/guptaadhip/ha-qolsys-panel/blob/main/docs/automation-examples.md#toggle-lights-from-a-scene-controller-button): double-tap a Z-Wave Central Scene button to toggle a light.
 
 ## 🔄 Data Updates
 
