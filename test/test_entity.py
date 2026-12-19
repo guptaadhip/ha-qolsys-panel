@@ -305,3 +305,16 @@ def test_device_info_no_parent_link(controller: MagicMock) -> None:
     data = _as_dict(info)
     assert "via_device" not in data
     assert "via_device_id" not in data
+
+
+def test_root_panel_subclasses_do_not_overwrite_model(controller: MagicMock) -> None:
+    """Root-panel entities keep the panel's own model instead of clobbering it."""
+    for entity in (
+        QolsysPanelSensorEntity(controller, "AC_STATUS", UID),
+        QolsysWeatherEntity(controller, UID),
+    ):
+        info = entity.device_info
+        assert info is not None
+        data = _as_dict(info)
+        assert data["identifiers"] == {(DOMAIN, UID)}
+        assert "model" not in data

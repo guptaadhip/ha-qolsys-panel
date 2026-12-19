@@ -4,6 +4,7 @@ from unittest.mock import MagicMock
 
 from conftest import PANEL_MAC
 import pytest
+from qolsys_controller.enum_qolsys import QolsysNotification
 
 from custom_components.qolsys_panel.image import QolsysPicture_PeekIn, async_setup_entry
 from homeassistant.core import HomeAssistant
@@ -86,3 +87,26 @@ async def test_async_image_returns_picture_data(
     entity = QolsysPicture_PeekIn(hass, controller, UID)
     entity._picture.data = b"jpeg-bytes"
     assert await entity.async_image() == b"jpeg-bytes"
+
+
+async def test_image_entity_register_unregister(
+    hass: HomeAssistant, controller: MagicMock
+) -> None:
+    """The peek-in image entity observes both panel status and picture updates."""
+    entity = QolsysPicture_PeekIn(hass, controller, UID)
+
+    await entity.async_added_to_hass()
+    controller.state.register.assert_any_call(
+        QolsysNotification.PANEL_STATUS_UPDATE, entity.schedule_update_ha_state
+    )
+    controller.state.picture_peek_in.register.assert_any_call(
+        QolsysNotification.QOLSYS_PICTURE_UPDATE, entity.schedule_update_ha_state
+    )
+
+    await entity.async_will_remove_from_hass()
+    controller.state.unregister.assert_any_call(
+        QolsysNotification.PANEL_STATUS_UPDATE, entity.schedule_update_ha_state
+    )
+    controller.state.picture_peek_in.unregister.assert_any_call(
+        QolsysNotification.QOLSYS_PICTURE_UPDATE, entity.schedule_update_ha_state
+    )

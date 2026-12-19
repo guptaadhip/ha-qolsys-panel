@@ -252,11 +252,6 @@ class QolsysPanelSensorEntity(QolsysPanelEntity):
         """Set up a Qolsys Panel Sensor."""
         super().__init__(QolsysPanel, unique_id)
         self._panelsensor_unique_id = f"{unique_id}_panelsensor_{key}"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, unique_id)},
-            manufacturer="Johnson Controls",
-            model="Qolsys Panel Sensor",
-        )
 
     async def async_added_to_hass(self) -> None:
         """Observe changes."""
@@ -305,11 +300,6 @@ class QolsysWeatherEntity(QolsysPanelEntity):
         super().__init__(QolsysPanel, unique_id)
         self._weather_unique_id = f"{unique_id}_weather"
         self._weather = QolsysPanel.state.weather
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, unique_id)},
-            manufacturer="Johnson Controls",
-            model="Qolsys Weather",
-        )
 
     async def async_added_to_hass(self) -> None:
         """Observe changes."""

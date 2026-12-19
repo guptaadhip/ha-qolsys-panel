@@ -61,13 +61,15 @@ class QolsysPicture_PeekIn(QolsysPanelEntity, ImageEntity):
         return self._picture.lastupdate
 
     async def async_added_to_hass(self) -> None:
-        """Observe connection_status changes."""
+        """Observe connection_status and picture changes."""
+        await super().async_added_to_hass()
         self.QolsysPanel.state.picture_peek_in.register(
             QolsysNotification.QOLSYS_PICTURE_UPDATE, self.schedule_update_ha_state
         )
 
     async def async_will_remove_from_hass(self) -> None:
-        """Stop observing connection_status changes."""
+        """Stop observing connection_status and picture changes."""
+        await super().async_will_remove_from_hass()
         self.QolsysPanel.state.picture_peek_in.unregister(
             QolsysNotification.QOLSYS_PICTURE_UPDATE, self.schedule_update_ha_state
         )
